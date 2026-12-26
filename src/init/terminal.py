@@ -273,6 +273,9 @@ class TerminalScreen(pyte.HistoryScreen):
         self.send(data)
 
 
+MIN_COLUMNS = 40  # The panel opens from zero width, and text received meanwhile stays wrapped at that width.
+
+
 class TerminalDisplay(QPlainTextEdit):
     input_received = Signal(str)
     resized = Signal(int, int)
@@ -296,7 +299,7 @@ class TerminalDisplay(QPlainTextEdit):
 
     def terminal_size(self):
         metrics = self.fontMetrics()
-        return (max(2, int((self.viewport().width() - 8) /
+        return (max(MIN_COLUMNS, int((self.viewport().width() - 8) /
                            metrics.horizontalAdvance("M"))),
                 max(2, int((self.viewport().height() - 8) / metrics.lineSpacing())))
 
