@@ -97,8 +97,7 @@ required. The installer:
   downloads resume on the next run, and files already present are skipped;
 - installs FFmpeg and Python 3.12 through WinGet if they are missing, and
   creates the voice runtime (`.venv` inside the installation folder) with
-  PyTorch (CUDA build on NVIDIA GPUs, ROCm build on AMD Radeon GPUs together
-  with TorchCodec and the shared FFmpeg libraries it loads, CPU build
+  PyTorch (CUDA build on NVIDIA GPUs, ROCm build on AMD Radeon GPUs, CPU build
   otherwise) and the CosyVoice dependencies. No repository clone is needed; when a cloned repository is
   found through `MORGAN_HOME`, this step is skipped and its `.venv` is used.
 
