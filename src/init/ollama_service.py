@@ -207,7 +207,8 @@ def restart_ollama(context_length: int) -> None:
             f"Ollama is running under another user and keeps its own context length; set OLLAMA_CONTEXT_LENGTH={context_length} "
             "in its service environment (systemctl edit ollama) and restart it")
     subprocess.Popen(
-        [str(executable), "serve"], env={**os.environ, "OLLAMA_CONTEXT_LENGTH": str(context_length)},
+        [str(executable), "serve"],
+        env={"OLLAMA_MAX_LOADED_MODELS": "1", **os.environ, "OLLAMA_CONTEXT_LENGTH": str(context_length)},
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
         creationflags=current_platform().detached_flags)
     if not _wait_ready():

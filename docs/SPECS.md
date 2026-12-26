@@ -14,8 +14,9 @@ input.
 | Coding | `qwen3.5:9b` | ~6.6 GB | 262,144 tokens | Text and image |
 
 Both models support tool calling. The assistant is kept loaded with the
-`keep_alive` setting. The coding model uses Ollama's default lifetime, so it is
-unloaded a few minutes after the last use.
+`keep_alive` setting until the coding model is needed. The coding model uses
+Ollama's default lifetime, so it is unloaded a few minutes after the last use, or
+as soon as the assistant is needed again.
 
 There is no model selector: Morgan switches models by itself. A real coding job
 is handed to the coding model with the `delegate_coding` tool. When a request
@@ -64,10 +65,13 @@ Ideal:
 - GPU: High-performance GPU supported by Ollama
 - Storage: NVMe SSD
 
-The assistant and coding models occupy approximately 10 GB together, so a 16 GB
-GPU can keep both loaded with Morgan's recommended 32,768-token context while
-the coding model is in use. On a GPU with 8 to 12 GB of VRAM, Ollama swaps the
-two models, which adds a few seconds to the first reply after a coding job.
+Only one model is loaded at a time: when Morgan starts Ollama it sets
+`OLLAMA_MAX_LOADED_MODELS` to 1, so Ollama unloads the assistant before it loads
+the coding model and the other way round. Each switch adds a few seconds to the
+reply. Both models together with the voice can exhaust the memory of a 32 GB PC.
+Set the `OLLAMA_MAX_LOADED_MODELS` environment variable to 2 to keep both loaded
+if you have memory to spare. An Ollama service that was already running keeps
+its own limit.
 
 Both models accept images, so Morgan does not require a separate
 vision-language model. Morgan does not create derived Ollama

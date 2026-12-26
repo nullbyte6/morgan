@@ -252,6 +252,11 @@ function Wait-Ollama {
 
     Write-Host "Starting Ollama..."
 
+    # With both models loaded next to the voice, a 32 GB PC runs out of memory.
+    if (-not $env:OLLAMA_MAX_LOADED_MODELS) {
+        $env:OLLAMA_MAX_LOADED_MODELS = "1"
+    }
+
     Start-Process `
         -FilePath $Ollama `
         -ArgumentList "serve" `

@@ -102,6 +102,8 @@ fi
 
 printf '[1/3] Checking Ollama...\n'
 export OLLAMA_CONTEXT_LENGTH="$model_context"
+# With both models loaded next to the voice, a 32 GB PC runs out of memory.
+export OLLAMA_MAX_LOADED_MODELS="${OLLAMA_MAX_LOADED_MODELS:-1}"
 if ! port_open 127.0.0.1 11434; then
     if ! command -v ollama >/dev/null 2>&1; then
         printf 'Ollama was not found. Install it from https://ollama.com or with your package manager.\n' >&2

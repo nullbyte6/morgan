@@ -111,6 +111,8 @@ ensure_ollama() {
         return
     fi
     printf 'Starting Ollama...\n'
+    # With both models loaded next to the voice, a 32 GB PC runs out of memory.
+    export OLLAMA_MAX_LOADED_MODELS="${OLLAMA_MAX_LOADED_MODELS:-1}"
     nohup ollama serve >/dev/null 2>&1 &
     for _ in $(seq 30); do
         sleep 1
