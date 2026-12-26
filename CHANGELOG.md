@@ -4,7 +4,10 @@ All notable changes to Morgan, grouped by version with the most recent first. En
 
 ## 26.10.14-beta (2026-10-14)
 
+- Fix commands run in very large folders, such as the home folder, waiting many seconds for the change check by limiting it to the first 5000 files
+- Fix terminal panel text staying wrapped at two columns when it arrives while the panel is opening by keeping a minimum width of 40 columns
 - Fix Windows runtime setup hanging forever at the Ollama check when Ollama was not running, by checking the server over HTTP instead of with ollama list
+- Fix Windows runtime setup stopping with an error on AMD Radeon GPUs at the TorchCodec check by removing it, since the voice does not use TorchCodec
 
 ## 26.10.12-beta (2026-10-12)
 
