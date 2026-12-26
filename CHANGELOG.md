@@ -2,6 +2,10 @@
 
 All notable changes to Morgan, grouped by version with the most recent first. Entries inside each version are sorted alphabetically. Commits made before version 1.4.10-beta are grouped under Pre-1.4.10.
 
+## 26.10.14-beta (2026-10-14)
+
+- Fix Windows runtime setup hanging forever at the Ollama check when Ollama was not running, by checking the server over HTTP instead of with ollama list
+
 ## 26.10.12-beta (2026-10-12)
 
 - Fix boot CPU saturation by starting CosyVoice after the Ollama model preload and at lower priority in the Linux and macOS service script
