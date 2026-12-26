@@ -134,7 +134,8 @@ the `.venv` otherwise.
 To build the executable, run `scripts/build-exe.sh` from Git Bash (PyInstaller,
 output in the folder named by the `MORGAN` environment variable, which the
 installer sets to the installation folder, or `C:\Morgan` when it is not set, so
-a build replaces the installed copy), then compile `MorganSetup.iss` with Inno Setup.
+a build replaces `Morgan.exe` and `_internal` in the installed copy and keeps the
+rest, such as the voice runtime; close Morgan first), then compile `MorganSetup.iss` with Inno Setup.
 `scripts\rebuild.bat` builds the desktop and compiles the installer. The installer is written to
 `build\installer\MorganSetup.exe`.
 

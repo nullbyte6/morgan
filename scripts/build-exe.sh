@@ -18,9 +18,9 @@ else
     morgan="${morgan//\\//}"
 fi
 morgan="${morgan%/}"
-output="${morgan%/*}/"
 package="${morgan##*/}"
 build="$root/build/packaging"
+dist="$build/dist"
 
 if [[ ! -x "$python" ]]; then
     printf 'Windowless Windows Python environment not found: %s\n' "$python" >&2
@@ -131,5 +131,40 @@ collection = collection.replace("name='Morgan',", f'name={sys.argv[2]!r},', 1)
 text = head + separator + collection
 path.write_text(text, encoding='utf-8')
 PY
-run_python -B -m PyInstaller --noconfirm --distpath "$output" --workpath "$build/work" "$build/Morgan.spec" "$@"
+run_python -B -m PyInstaller --noconfirm --distpath "$dist" --workpath "$build/work" "$build/Morgan.spec" "$@"
+
+# PyInstaller empties its output folder, and the installation folder also holds the voice runtime (.venv),
+# so the build is made apart and only the files it produces are replaced.
+built="$dist/$package"
+if [[ ! -f "$built/Morgan.exe" || ! -d "$built/_internal" ]]; then
+    printf 'The build is incomplete: %s\n' "$built" >&2
+    exit 1
+fi
+mkdir -p -- "$morgan"
+for item in _internal Morgan.exe; do
+    # Without the item, .old is the only copy left by an interrupted replacement.
+    if [[ ! -e "$morgan/$item" && -e "$morgan/$item.old" ]]; then
+        mv -T -- "$morgan/$item.old" "$morgan/$item"
+    fi
+    rm -rf -- "$morgan/$item.new" "$morgan/$item.old"
+    mv -T -- "$built/$item" "$morgan/$item.new"
+done
+replaced=()
+for item in _internal Morgan.exe; do
+    if { [[ ! -e "$morgan/$item" ]] || mv -T -- "$morgan/$item" "$morgan/$item.old"; } &&
+            mv -T -- "$morgan/$item.new" "$morgan/$item"; then
+        replaced+=("$item")
+        continue
+    fi
+    for previous in "${replaced[@]}" "$item"; do
+        if [[ -e "$morgan/$previous.old" ]]; then
+            rm -rf -- "$morgan/$previous"
+            mv -T -- "$morgan/$previous.old" "$morgan/$previous"
+        fi
+    done
+    rm -rf -- "$morgan/_internal.new" "$morgan/Morgan.exe.new"
+    printf 'Could not replace %s. Close Morgan and run the build again.\n' "$morgan/$item" >&2
+    exit 1
+done
+rm -rf -- "$morgan/_internal.old" "$morgan/Morgan.exe.old"
 printf '\nExecutable: %s/Morgan.exe\n' "$morgan"
