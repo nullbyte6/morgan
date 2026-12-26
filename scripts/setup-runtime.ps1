@@ -227,6 +227,19 @@ function Install-Ollama {
     return $Ollama
 }
 
+# Asks over HTTP because "ollama list" opens the Ollama app when the server is down, and the app
+# inherits the redirected output, which keeps Windows PowerShell waiting for it forever.
+function Test-OllamaServer {
+    try {
+        $null = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/version" -TimeoutSec 5
+
+        return $true
+    }
+    catch {
+        return $false
+    }
+}
+
 function Wait-Ollama {
     param(
         [Parameter(Mandatory = $true)]
@@ -235,14 +248,8 @@ function Wait-Ollama {
 
     Write-Step "Checking Ollama service..."
 
-    try {
-        & $Ollama list *> $null
-
-        if ($LASTEXITCODE -eq 0) {
-            return
-        }
-    }
-    catch {
+    if (Test-OllamaServer) {
+        return
     }
 
     Write-Host "Starting Ollama..."
@@ -255,15 +262,9 @@ function Wait-Ollama {
     for ($Attempt = 0; $Attempt -lt 30; $Attempt++) {
         Start-Sleep -Seconds 1
 
-        try {
-            & $Ollama list *> $null
-
-            if ($LASTEXITCODE -eq 0) {
-                Write-Host "Ollama is ready."
-                return
-            }
-        }
-        catch {
+        if (Test-OllamaServer) {
+            Write-Host "Ollama is ready."
+            return
         }
     }
 
