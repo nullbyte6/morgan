@@ -58,6 +58,7 @@ class ToolSpec:
 
 
 TOOL_SPECS = {}
+MAX_REVISION_FILES = 5000
 
 
 def register(names, spec):
@@ -232,6 +233,9 @@ def content_revision(resource):
                     return None
                 digest.update(revision.encode())
             return digest.hexdigest()
+        # A command can run in the home folder, where visiting every file takes far longer than the command,
+        # so the revision of a large folder only covers its first files in a fixed order.
+        remaining = MAX_REVISION_FILES
         for root, directories, files in os.walk(path, followlinks=False):
             directories[:] = sorted(name for name in directories
                                     if name not in {".git", ".venv", "__pycache__"}
@@ -245,6 +249,9 @@ def content_revision(resource):
                 if revision is None:
                     return None
                 digest.update(revision.encode())
+                remaining -= 1
+                if not remaining:
+                    return digest.hexdigest()
         return digest.hexdigest()
     except (OSError, subprocess.TimeoutExpired):
         return None
