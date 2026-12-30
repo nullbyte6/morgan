@@ -33,6 +33,12 @@
 </p>
 
 ---
+## ✦ Notice
+As of Dec 30th, this repo has been achieved and can no longer be updated
+I suggest you take a look at my other project, koi. 
+Which is a spritual successor for what I aimed to do with Morgan.
+https://github.com/nullbyte6/koi
+
 
 ## ✦ Features
 
